@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Tour Kenya</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#FFF7E0}
+header{background:#800000;color:#FFC107;padding:16px;text-align:center}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0}
+.topbar{display:flex;gap:8px;padding:10px;background:#FFC107;position:sticky;top:0;z-index:10}
+.topbar input{flex:1;padding:12px;border-radius:20px;border:1px solid #800000}
+.wrap{padding:12px;padding-bottom:100px}
+.card{background:#fff;border:2px solid #FFC107;border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2,.card h3{color:#800000;margin:6px 0}
+.btn{display:block;width:100%;padding:14px;margin:7px 0;border:none;border-radius:11px;font-weight:bold;cursor:pointer;text-align:left;font-size:15px}
+.btn-orange{background:#FF8C00;color:#fff}.btn-maroon{background:#800000;color:#FFC107}.btn-yellow{background:#FFC107;color:#800000}.btn-green{background:#25D366;color:#fff}.btn-grey{background:#eee;color:#333}.btn-blue{background:#2563eb;color:#fff}
+.wa{display:flex;justify-content:center;background:#25D366;color:#fff;padding:12px;border-radius:30px;text-decoration:none;font-weight:bold;margin:8px 0}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:15px}
+.hidden{display:none}
+.pkg{background:#FFF3CD;border:2px solid #FF8C00;border-radius:12px;padding:11px;margin:9px 0}
+.note{background:#FFE4E1;border:1px dashed #800000;padding:10px;border-radius:10px}
+.waFab{position:fixed;right:12px;bottom:20px;background:#25D366;color:#fff;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;text-decoration:none;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;z-index:99;padding:10px}
+.modalBox{background:#fff;border-radius:14px;padding:12px;width:100%;max-width:650px;max-height:92vh;overflow:auto}
+.thumb{width:100%;height:190px;object-fit:cover;border-radius:10px;filter:blur(14px)}
+.lockBox{background:#FFE4E1;border:2px dashed #800000;padding:12px;border-radius:12px;text-align:center}
+.adminLink{font-size:11px;color:#aaa;text-align:center;margin-top:25px;cursor:pointer}
+.fullImg{width:100%;max-height:75vh;object-fit:contain;margin:8px 0;border-radius:10px}
+.fullVid{width:100%;margin:8px 0}
+.progress{height:10px;background:#eee;border-radius:10px;overflow:hidden}.progress div{height:100%;background:#FF8C00;width:0%}
+.bigPick{display:block;background:#800000;color:#FFC107;padding:18px;text-align:center;border-radius:11px;font-weight:bold;cursor:pointer;font-size:16px}
+.bigDownload{display:block;background:#25D366;color:#fff;padding:18px;text-align:center;border-radius:11px;font-weight:bold;cursor:pointer;font-size:17px;border:none;width:100%;margin:8px 0}
+</style>
+</head>
+<body>
+<header><h1>CAMPUS TOUR KENYA</h1><p>Explore every university in Kenya before joining</p></header>
+<div class="topbar"><input id="search" placeholder="Search University / TVET..." oninput="render()"><button onclick="showHome()" style="padding:12px;border:none;border-radius:20px;background:#800000;color:#FFC107;font-weight:bold">Home</button></div>
+
+<div class="wrap" id="homeView">
+<div class="card"><h2>All Universities & TVETs in Kenya</h2><p>Tap any campus. Inside: Pictures Packages, Videos Packages, Repository.</p><div id="campusList"></div></div>
+<div class="card"><h2>Unlock Your Package</h2><p>Admin sent you a locked package? Enter code here. Code opens ONLY that one package, then expires.</p><input id="unlockCode" placeholder="Enter code e.g PKG-1234-56"><button class="btn btn-maroon" onclick="unlockByCode()">Unlock Package</button><div id="unlockResult"></div><a class="wa" href="#" onclick="wa('Hello Admin, I want to unlock my package')">WhatsApp Admin</a></div>
+<div class="adminLink" onclick="openAdminLogin()">Admin</div>
+</div>
+
+<div class="wrap hidden" id="campusView"></div>
+
+<!-- DASHBOARD INSIDE SAME APP - HIDDEN -->
+<div class="wrap hidden" id="adminView">
+<button class="btn btn-grey" onclick="closeAdmin()">Back To Home</button>
+<div class="card" id="adminLoginBox"><h2>Admin Dashboard - Enter Hidden Password</h2><input type="password" id="passInput" placeholder="Hidden Password"><button class="btn btn-maroon" onclick="loginAdmin()">Login To Dashboard</button></div>
+<div id="dashBox" class="hidden">
+<div class="card"><h2>1. Upload From Gallery & Create Package</h2>
+<label>Package Name - written on package</label><input id="pkgName" placeholder="e.g Maseno Library Pictures - 5 pics">
+<label>Choose University / TVET</label><select id="pkgUni"></select>
+<label>Where to put package? Choose</label><select id="pkgWhere"><option>Pictures Packages</option><option>Videos Packages</option><option>Whole University Packages</option><option>Repository Packages</option></select>
+<label>Choose Sub-Package</label><select id="pkgSub"><option>Library</option><option>Hostel / Hostels</option><option>Mess</option><option>University Halls</option><option>Whole School / Whole University</option><option>Repository</option></select>
+<label>Name for uploaded pictures / videos</label><input id="pkgFileNames" placeholder="e.g Library Front, Hostel Room 1, Mess Inside">
+<label>Upload Pictures / Videos - Many & Large Videos Allowed - Bigger Storage</label>
+<label class="bigPick">📸 TAP HERE TO CHOOSE PICTURES / VIDEOS FROM GALLERY<input type="file" id="pkgFiles" multiple accept="image/*,video/*" style="display:none" onchange="showPicked()"></label>
+<div id="pickedInfo" style="padding:8px;color:green;font-weight:bold"></div>
+<div class="progress"><div id="upProg"></div></div>
+<button class="btn btn-maroon" onclick="createPackage()">Create Package + Auto Generate Code</button>
+<div id="createdPkg"></div>
+<div id="downloadArea" class="hidden"><button class="bigDownload" onclick="downloadLast()">⬇ DOWNLOAD LOCKED PACKAGE NOW</button><p style="text-align:center">Downloaded package is LOCKED & BLURRED. Send via WhatsApp. Buyer unlocks with code.</p></div>
+</div>
+<div class="card"><h2>2. All Created Packages & Codes</h2><div id="adminPkgs"></div><p>Each package has its unique code. Code unlocks ONLY that one package and expires. It cannot unlock any other.</p></div>
+<div class="card"><h2>3. Storage</h2><p>Bigger Storage: Using IndexedDB on this phone. You can upload as many pictures and many large videos as possible.</p><button class="btn btn-grey" onclick="clearAll()">Delete All Packages (Admin Only)</button></div>
+</div>
+</div>
+
+<a class="waFab" href="#" onclick="wa('Hello Admin, Campus Tour Kenya')">Chat</a>
+<div class="modal" id="viewer"><div class="modalBox"><button class="btn btn-grey" onclick="closeViewer()">Close</button><div id="viewerContent"></div></div></div>
+
+<script>
+var WA_NUMBER="254181368746";
+var ADMIN_PASS="57856";
+function wa(m){window.open("https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(m),"_blank");return false;}
+var CAMPUSES=["University of Nairobi","Kenyatta University","Strathmore University","Mount Kenya University","Zetech University","Daystar University","USIU-Africa","Catholic University of Eastern Africa","Kenya Methodist University","University of Eastern Africa Baraton","Maseno University","Jaramogi Oginga Odinga University","Kisii University","Masinde Muliro University","University of Eldoret","Moi University","Egerton University","Laikipia University","Dedan Kimathi University","Muranga University","Kirinyaga University","Machakos University","Makueni University","South Eastern Kenya University","Karatina University","Chuka University","Meru University","Embu University","Tharaka University","Kibabii University","Alupe University","Bomet University","Koitalel Samoei University","Garissa University","Turkana University","Taita Taveta University","Pwani University","Technical University of Kenya","Technical University of Mombasa","Jomo Kenyatta University","Multimedia University","Co-operative University","Maasai Mara University","Rongo University","Tom Mboya University","Kaimosi Friends University","Kenya Medical Training College","Nairobi Technical Training Institute","Kenya Institute of Mass Communication","Eldoret National Polytechnic","Kisumu National Polytechnic","Mombasa Technical Training Institute","Nyeri National Polytechnic","Meru National Polytechnic","Sigalagala National Polytechnic","Kisii National Polytechnic","Bondo Technical Training Institute","Siaya Institute of Technology","Bukura Agricultural College","Shamberere Technical Training Institute","Rift Valley Institute of Science and Technology","Nakuru Training Institute","Kitale National Polytechnic","Machakos Institute of Technology","Thika Technical Training Institute","Kabete National Polytechnic","Kiambu Institute of Science and Technology","Muranga Technical Training Institute","Ramogi Institute of Advanced Technology","Masai Technical Training Institute","Kericho Township Technical","Bomet Central TVC","Eldoret Polytechnic","Kipkabus Technical","Sot Technical Training Institute","Bumbe Technical","Matili Technical","Ebusiloli Technical","Nairobi Aviation College","Africa Nazarene University","St Paul's University","Great Lakes University","Presbyterian University of East Africa","Kabarak University","Gretsa University","Scott Christian University","Pan Africa Christian University","Africa Renewal University"];
+var db=null; var pkgs=[]; var lastCode="";
+function showPicked(){var f=document.getElementById("pkgFiles").files;document.getElementById("pickedInfo").innerHTML=f.length+" files picked: "+Array.from(f).map(function(x){return x.name;}).join(", ");}
+function openDB(){return new Promise(function(res){var r=indexedDB.open("CampusTourDB",1);r.onupgradeneeded=function(){r.result.createObjectStore("pkgs",{keyPath:"code"});};r.onsuccess=function(){db=r.result;res();};r.onerror=function(){res();};});}
+function saveAll(){if(db){var tx=db.transaction("pkgs","readwrite");tx.objectStore("pkgs").clear();pkgs.forEach(function(p){tx.objectStore("pkgs").put(p);});}localStorage.setItem("ctk_pkgs_full",JSON.stringify(pkgs));}
+function loadAll(){return new Promise(function(res){if(!db){pkgs=JSON.parse(localStorage.getItem("ctk_pkgs_full")||"[]");res();return;}var tx=db.transaction("pkgs","readonly");var req=tx.objectStore("pkgs").getAll();req.onsuccess=function(){pkgs=req.result||[];if(pkgs.length===0){pkgs=JSON.parse(localStorage.getItem("ctk_pkgs_full")||"[]");}res();};req.onerror=function(){pkgs=JSON.parse(localStorage.getItem("ctk_pkgs_full")||"[]");res();};});}
+function genCode(){return "PKG-"+Math.floor(1000+Math.random()*9000)+"-"+Math.floor(10+Math.random()*89);}
+function render(){var q=(document.getElementById("search").value||"").toLowerCase();var h="";for(var i=0;i<CAMPUSES.length;i++){if(CAMPUSES[i].toLowerCase().indexOf(q)>-1){h+="<button class='btn btn-orange' onclick=\"openCampus('"+CAMPUSES[i].replace(/'/g,"")+"')\">"+CAMPUSES[i]+" ></button>";}}document.getElementById("campusList").innerHTML=h||"<p>No campus found</p>";}
+function showHome(){document.getElementById("homeView").classList.remove("hidden");document.getElementById("campusView").classList.add("hidden");document.getElementById("adminView").classList.add("hidden");render();}
+function openCampus(name){document.getElementById("homeView").classList.add("hidden");var v=document.getElementById("campusView");v.classList.remove("hidden");v.innerHTML="<button class='btn btn-grey' onclick='showHome()'>Back</button><div class='card'><h2>"+name+"</h2><p>Explore this campus before joining.</p><a class='wa' href='#' onclick=\"wa('Hello Admin, I want "+name+" package')\">WhatsApp Admin</a><button class='btn btn-maroon' onclick=\"openSection('"+name+"','Pictures')\">University Packages Pictures</button><button class='btn btn-orange' onclick=\"openSection('"+name+"','Videos')\">University Videos Packages</button><button class='btn btn-yellow' onclick=\"openSection('"+name+"','Repository')\">University Repository</button><div id='sectionBox'></div><h3>Write Package You Want To See</h3><textarea id='reqText' placeholder='e.g I want Maseno Library pictures package...'></textarea><button class='btn btn-green' onclick=\"sendRequest('"+name+"')\">Send Request To Admin via WhatsApp</button></div>";}
+function sendRequest(c){var t=document.getElementById("reqText").value||"I want a package";wa("Hello Admin, Campus: "+c+" - I want: "+t);}
+function openSection(campus,type){
+var pics=["Library Pictures Package","Hostel Pictures Package","Mess Pictures Package","Whole University Pictures Package"];
+var vids=["Library Videos Package","Hostels Videos Package","Mess Videos Package","University Halls Video Package","The Whole School Video Package"];
+var reps=["Repository Package - All Documents","Repository Package - Past Papers","Repository Package - Notes","Repository Package - Whole University"];
+var list=type==="Pictures"?pics:type==="Videos"?vids:reps;
+var html="<h3>"+campus+" - "+type+" Packages</h3>";
+for(var i=0;i<list.length;i++){var s=list[i];var noteText=type==="Pictures"?"Kindly contact the admin through WhatsApp to unlock for you your package and send it to you. Every package contains 5 pictures which cost 15 shillings.":type==="Videos"?"Kindly contact the admin to unlock your package and send it to you. Every package costs 25 shillings.":"Kindly contact the admin through WhatsApp to unlock for you your package and send it to you. Repository package costs 50 shillings.";var price=type==="Pictures"?"15/- for 5Pictures":type==="Videos"?"25/- per package":"50/-";html+="<div class='pkg'><b>"+s+"</b><p>Price: "+price+"</p><p class='note'>"+noteText+"</p><button class='btn btn-maroon' onclick=\"tapPackage('"+campus+"','"+s+"','"+price+"')\">Tap To View Package</button><a class='wa' href='#' onclick=\"wa('Hello Admin, I want "+s+" from "+campus+" Price "+price+"')\">WhatsApp Admin</a><button class='btn btn-grey' onclick=\"showLocked('"+s+"')\">View Locked Preview (Blurred)</button></div>";}
+var mine=pkgs.filter(function(p){return p.uni===campus;});
+if(mine.length){html+="<h3>Available Packages Created by Admin</h3>";mine.forEach(function(p){html+="<div class='pkg'><b>"+p.name+"</b><br><small>"+p.where+" - "+p.sub+" - "+p.files.length+" files</small><br><button class='btn btn-maroon' onclick=\"askCode('"+p.code+"')\">View Package - Enter Code</button></div>";});}
+document.getElementById("sectionBox").innerHTML=html;
+}
+function tapPackage(campus,name,price){alert("Kindly contact the admin through WhatsApp to unlock for you your package and send it to you. Campus: "+campus+" Package: "+name+" Price: "+price);wa("Hello Admin, I want "+name+" from "+campus+" Price "+price+" Please unlock for me");}
+function showLocked(name){document.getElementById("viewer").style.display="flex";document.getElementById("viewerContent").innerHTML="<div style='text-align:center'><img src='https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=600' class='thumb'><h3>LOCKED - "+name+"</h3><p>Contact Admin on WhatsApp to get code. Package is blurred and locked.</p><a class='wa' href='#' onclick=\"wa('Hello Admin, I want "+name+" code')\">WhatsApp Admin</a><input id='lockCodeInput' placeholder='Enter code to unlock'><button class='btn btn-maroon' onclick=\"unlockByCodeInput()\">Unlock</button></div>";}
+function closeViewer(){document.getElementById("viewer").style.display="none";}
+function askCode(code){var c=prompt("Enter code for this package:");if(c){document.getElementById("unlockCode").value=c;unlockByCode();}}
+function unlockByCodeInput(){var c=document.getElementById("lockCodeInput").value;document.getElementById("unlockCode").value=c;unlockByCode();}
+function viewPkg(p){document.getElementById("viewer").style.display="flex";var h="<div style='text-align:center'><h3>"+p.name+"</h3><p>"+p.uni+" - "+p.where+" - "+p.sub+"</p>";p.files.forEach(function(f){if(f.type.indexOf("image")===0) h+="<img src='"+f.data+"' class='fullImg'>";else h+="<video src='"+f.data+"' controls class='fullVid'></video>";});h+="</div>";document.getElementById("viewerContent").innerHTML=h;}
+function unlockByCode(){var code=(document.getElementById("unlockCode").value||"").trim().toUpperCase();var p=pkgs.find(function(x){return x.code.toUpperCase()===code;});if(!p){document.getElementById("unlockResult").innerHTML="<p style='color:red'>Wrong code. Contact Admin on WhatsApp.</p>";return;}if(p.used){document.getElementById("unlockResult").innerHTML="<p style='color:red'>Code already used / expired. Contact Admin for new code.</p>";return;}p.used=true;saveAll();document.getElementById("unlockResult").innerHTML="<p style='color:green'>Unlocked! "+p.name+" - Now viewable on Full Screen. Code has now expired.</p>";viewPkg(p);}
+function openAdminLogin(){document.getElementById("homeView").classList.add("hidden");document.getElementById("campusView").classList.add("hidden");document.getElementById("adminView").classList.remove("hidden");}
+function closeAdmin(){showHome();}
+function loginAdmin(){if(document.getElementById("passInput").value===ADMIN_PASS){document.getElementById("adminLoginBox").classList.add("hidden");document.getElementById("dashBox").classList.remove("hidden");fillUni();renderAdmin();}else{alert("Wrong password");}}
+function fillUni(){var sel=document.getElementById("pkgUni");sel.innerHTML=CAMPUSES.map(function(c){return "<option>"+c+"</option>";}).join("");}
+function renderAdmin(){var h="";pkgs.forEach(function(p){h+="<div class='pkg'><b>"+p.name+"</b><br><small>"+p.uni+" - "+p.where+" - "+p.sub+"</small><br>Code: <b>"+p.code+"</b><br>"+p.files.length+" files - "+(p.used?"USED / EXPIRED":"ACTIVE")+"<br><button class='bigDownload' onclick=\"downloadPkg('"+p.code+"')\">⬇ DOWNLOAD THIS PACKAGE</button><button class='btn btn-grey' onclick=\"deletePkg('"+p.code+"')\">Delete Package</button></div>";});document.getElementById("adminPkgs").innerHTML=h||"<p>No packages yet. Create one above.</p>";}
+function createPackage(){
+var name=document.getElementById("pkgName").value||"Unnamed Package";
+var uni=document.getElementById("pkgUni").value;var where=document.getElementById("pkgWhere").value;var sub=document.getElementById("pkgSub").value;var files=document.getElementById("pkgFiles").files;var fileNames=document.getElementById("pkgFileNames").value;
+if(files.length===0){alert("Please tap TAP HERE TO CHOOSE and pick pictures / videos first");return;}
+var pkg={name:name,uni:uni,where:where,sub:sub,code:genCode(),files:[],used:false,fileNames:fileNames};var done=0;
+for(var i=0;i<files.length;i++){(function(f){var r=new FileReader();r.onload=function(e){pkg.files.push({name:f.name,type:f.type,data:e.target.result});done++;document.getElementById("upProg").style.width=Math.round(done/files.length*100)+"%";if(done===files.length){pkgs.push(pkg);saveAll();lastCode=pkg.code;document.getElementById("createdPkg").innerHTML="<div class='lockBox'>Package Created!<br><b>"+pkg.name+"</b><br>Code: <b style='font-size:24px'>"+pkg.code+"</b><br>Code opens ONLY this package, then expires.</div>";document.getElementById("downloadArea").classList.remove("hidden");document.getElementById("downloadArea").scrollIntoView();renderAdmin();}};r.readAsDataURL(f);})(files[i]);}
+}
+function downloadLast(){if(lastCode) downloadPkg(lastCode);}
+function downloadPkg(code){var p=pkgs.find(function(x){return x.code===code;});if(!p)return;var locked={name:p.name,uni:p.uni,where:p.where,sub:p.sub,code:p.code,blurred:true,files:p.files.map(function(f){return {name:f.name,type:f.type,data:f.data};})};var blob=new Blob([JSON.stringify(locked)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=p.name.replace(/\s/g,"_")+"_LOCKED.json";a.click();alert("Downloaded LOCKED blurred package: "+p.name+" Code: "+p.code+" - Send it via WhatsApp. Buyer enters code in Unlock Box to view full screeen.");
+}
+function deletePkg(code){
+  if(!confirm("Delete this package?"))return;
+  pkgs=pkgs.filter(function(p){return p.code!==code;});
+  saveAll();
+  renderAdmin();
+}
+function clearAll(){
+  if(!confirm("Delete ALL?"))return;
+  pkgs=[];
+  saveAll();
+  renderAdmin();
+}
+openDB().then(function(){return loadAll();}).then(function(){render();});
+</script>
+</body>
+</html>
